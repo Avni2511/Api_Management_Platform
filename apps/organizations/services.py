@@ -49,7 +49,19 @@ def calculate_invoice_amount(organization):
     return organization.plan.monthly_price
 
 
+from apps.organizations.models import Invoice
+
+
 def create_invoice(organization, start_date, end_date):
+
+    existing_invoice = Invoice.objects.filter(
+        organization=organization,
+        billing_period_start=start_date,
+        billing_period_end=end_date,
+    ).first()
+
+    if existing_invoice:
+        return existing_invoice
 
     total_requests = calculate_usage(
         organization,

@@ -44,6 +44,9 @@ INSTALLED_APPS = [
     'apps.projects',
     'apps.api_keys',
     'rest_framework_simplejwt',
+    'django_celery_beat',
+    'drf_spectacular',
+
 ]
 
 MIDDLEWARE = [
@@ -130,5 +133,36 @@ AUTH_USER_MODEL = "users.User"
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
         "rest_framework_simplejwt.authentication.JWTAuthentication",
+        
     ),
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
+SPECTACULAR_SETTINGS = {
+    "TITLE": "APIHub API",
+    "DESCRIPTION": "API Key Metering, Rate Limiting and Billing Platform",
+    "VERSION": "1.0.0",
+    "SECURITY": [
+        {
+            "bearerAuth": [],
+        }
+    ],
+    "COMPONENTS": {
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "scheme": "bearer",
+                "bearerFormat": "JWT",
+            },
+        },
+    },
+}
+CELERY_BROKER_URL = (
+    f"redis://{config('REDIS_HOST')}:{config('REDIS_PORT')}/1"
+)
+
+CELERY_RESULT_BACKEND = (
+    f"redis://{config('REDIS_HOST')}:{config('REDIS_PORT')}/1"
+)
+
+CELERY_TIMEZONE = "Asia/Kolkata"
+

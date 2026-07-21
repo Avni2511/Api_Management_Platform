@@ -15,7 +15,7 @@ from .services import create_api_key, rotate_api_key
 
 from apps.organizations.permissions import IsOrganizationAdminOrOwner
 from apps.projects.models import Project
-
+from drf_spectacular.utils import extend_schema
 
 class APIKeyCreateAPIView(APIView):
 
@@ -24,6 +24,9 @@ class APIKeyCreateAPIView(APIView):
         IsOrganizationAdminOrOwner,
     ]
 
+    @extend_schema(
+        request=APIKeyCreateSerializer,
+    )
     def post(self, request, project_id):
 
         project = get_object_or_404(
@@ -60,8 +63,6 @@ class APIKeyCreateAPIView(APIView):
             },
             status=status.HTTP_201_CREATED,
         )
-
-
 class APIKeyRotateAPIView(APIView):
 
     permission_classes = [

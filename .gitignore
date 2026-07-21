@@ -1,5 +1,6 @@
 venv/
 .env
+.env.docker
 __pycache__/
 *.py[cod]
 *.sqlite3
@@ -7,3 +8,4 @@ __pycache__/
 .idea/
 media/
 staticfiles/
+celerybeat-schedule

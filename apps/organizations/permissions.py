@@ -11,22 +11,43 @@ class IsOrganizationAdminOrOwner(BasePermission):
     ]
 
     def has_permission(self, request, view):
-        return request.user and request.user.is_authenticated
+        return (
+            request.user
+            and request.user.is_authenticated
+        )
 
     def has_object_permission(self, request, view, obj):
-        return Membership.objects.filter(
+
+        organization = obj.organization
+
+        membership = Membership.objects.filter(
             user=request.user,
-            organization=obj.organization,
-            role__in=self.allowed_roles,
-        ).exists()
+            organization=organization,
+        ).first()
+
+        if not membership:
+            return False
+
+        user_role = membership.role.lower()
+
+        allowed_roles = [
+            role.value.lower()
+            for role in self.allowed_roles
+        ]
+
+        return user_role in allowed_roles
 
 
 class IsProjectMember(BasePermission):
 
     def has_permission(self, request, view):
-        return request.user and request.user.is_authenticated
+        return (
+            request.user
+            and request.user.is_authenticated
+        )
 
     def has_object_permission(self, request, view, obj):
+
         return Membership.objects.filter(
             user=request.user,
             organization=obj.organization,
